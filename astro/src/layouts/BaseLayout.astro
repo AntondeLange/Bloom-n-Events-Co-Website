@@ -31,6 +31,7 @@ const seoProps = getSeoProps(seo, Astro.url.pathname);
 const isHome = isHomePath(Astro.url.pathname);
 const bodyClass = isHome ? "home" : "";
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "";
+const deploymentRevision = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
 // All pages reserve space for the navbar (homepage animation handled by position switching)
 // Homepage: no top padding (hero starts at top), other pages: small padding
 const mainPadding = isHome ? "" : "pt-2";
@@ -41,6 +42,9 @@ const mainPadding = isHome ? "" : "pt-2";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/^[a-f0-9]{40}$/.test(deploymentRevision) && (
+      <meta name="deployment-revision" content={deploymentRevision} />
+    )}
     <link rel="icon" type="image/svg+xml" href="/assets/images/butterfly-icon.svg" />
     <link rel="icon" href="/assets/images/butterfly-icon.svg" />
     <link rel="apple-touch-icon" href="/assets/images/butterfly-icon.svg" />
