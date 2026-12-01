@@ -4,6 +4,35 @@ import rawLoaderSvg from "../../../assets/loader/logo_loader.svg?raw";
 const loaderSvg = rawLoaderSvg.replace(/<\?xml[^>]*>/, "").trim();
 ---
 
-<div class="site-loader" aria-hidden="true">
-  <div class="site-loader__logo" set:html={loaderSvg}></div>
-</div>
+<dialog class="site-loader" aria-label="Bloom’n Events Co introduction">
+  <div class="site-loader__logo" aria-hidden="true" set:html={loaderSvg}></div>
+  <button class="site-loader__skip" type="button" autofocus>Skip animation</button>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const loader = document.currentScript.previousElementSibling;
+    if (typeof loader.showModal !== "function") return;
+
+    function dismiss(focusContent = false) {
+      if (!loader.open) return;
+      window.clearTimeout(fallback);
+      loader.close();
+      if (focusContent) document.getElementById("main-content")?.focus();
+    }
+
+    loader.querySelector("button").addEventListener("click", () => dismiss(true));
+    loader.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      dismiss(true);
+    });
+    loader.addEventListener("animationend", (event) => {
+      if (event.target === loader && event.animationName === "loader-exit") dismiss();
+    });
+
+    // Release the modal even if the stylesheet or animation event fails.
+    const fallback = window.setTimeout(dismiss, 5000);
+    loader.showModal();
+    if (getComputedStyle(loader).animationName !== "loader-exit") dismiss();
+  })();
+</script>
