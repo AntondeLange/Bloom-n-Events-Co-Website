@@ -53,7 +53,7 @@
   };
 
   const openLightbox = (img) => {
-    const src = img.currentSrc || img.src;
+    const src = img.hasAttribute("data-lightbox-full-size") ? img.src : img.currentSrc || img.src;
     if (!src) return;
     const alt = img.alt || "";
     removeExistingLightbox({ restoreFocus: false });

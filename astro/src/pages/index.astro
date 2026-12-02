@@ -11,7 +11,7 @@ import TestimonialsCarousel from "../components/react/TestimonialsCarousel";
 import StickyMobileCTA from "../components/react/StickyMobileCTA";
 import { CONTACT } from "../lib/constants";
 import OptimizedImage from "../components/OptimizedImage.astro";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import heroPoster from "../assets/images/Home/Corporate Events Hero Image.jpg";
 ---
 
@@ -27,12 +27,19 @@ import heroPoster from "../assets/images/Home/Corporate Events Hero Image.jpg";
     <Fragment slot="hero">
       <div class="hero-section relative min-h-svh overflow-visible">
           <div class="hero-background">
-            <Image
+            {/* The 16:9 poster is centre-cropped on tall screens, so height can drive its source width. */}
+            <Picture
               src={heroPoster}
               alt="Bloom'n Events Co event production showcase"
               class="absolute inset-0 h-full w-full object-cover object-center"
-              priority
-              sizes="100vw"
+              formats={["avif"]}
+              fallbackFormat="webp"
+              widths={[768, 1024, 1280, 1600, 1920]}
+              sizes="max(100vw, 177.78svh), 100vw"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              data-lightbox-full-size
               width="1920"
               height="1080"
             />
@@ -57,43 +64,20 @@ import heroPoster from "../assets/images/Home/Corporate Events Hero Image.jpg";
               (function () {
                 const video = document.getElementById("hero-video");
                 if (!video) return;
-                const sources = Array.from(video.querySelectorAll("source[data-src]"))
-                  .filter((source) => source instanceof HTMLSourceElement);
-                if (sources.length === 0) return;
-
-                const prefersReduced =
-                  window.matchMedia &&
-                  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-                const saveData =
-                  navigator.connection && navigator.connection.saveData;
-
-                const effectiveType =
-                  navigator.connection &&
-                  typeof navigator.connection.effectiveType === "string"
-                    ? navigator.connection.effectiveType.toLowerCase()
-                    : "";
-
-                const isSlowConnection =
-                  effectiveType.includes("slow-2g") ||
-                  effectiveType.includes("2g") ||
-                  effectiveType.includes("3g");
-
-                if (prefersReduced || saveData || isSlowConnection) return;
+                const sources = video.querySelectorAll("source[data-src]");
 
                 const start = async () => {
+                  const connection = navigator.connection;
+                  if (
+                    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+                    connection?.saveData ||
+                    ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)
+                  ) return;
+
                   try {
-                    let hasAssignedSource = false;
-                    sources.forEach((source) => {
-                      if (!(source instanceof HTMLSourceElement)) return;
-                      if (source.src) return;
-                      const src = source.getAttribute("data-src");
-                      if (!src) return;
-                      source.src = src;
-                      hasAssignedSource = true;
-                    });
-                    if (hasAssignedSource) video.load();
                     video.preload = "metadata";
+                    for (const source of sources) source.src = source.dataset.src;
+                    video.load();
                     await video.play();
                     video.classList.remove("opacity-0");
                   } catch (_) {
@@ -101,11 +85,20 @@ import heroPoster from "../assets/images/Home/Corporate Events Hero Image.jpg";
                   }
                 };
 
-                if ("requestIdleCallback" in window) {
-                  requestIdleCallback(start, { timeout: 1500 });
-                } else {
-                  setTimeout(start, 800);
-                }
+                const schedule = () => {
+                  // Give the uncovered poster a frame before assigning video sources.
+                  requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if ("requestIdleCallback" in window) {
+                      requestIdleCallback(start, { timeout: 1500 });
+                    } else {
+                      start();
+                    }
+                  }));
+                };
+
+                const loader = document.querySelector("dialog.site-loader[open]");
+                if (loader) loader.addEventListener("close", schedule, { once: true });
+                else schedule();
               })();
             </script>
           </div>
