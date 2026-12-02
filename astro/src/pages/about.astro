@@ -9,11 +9,8 @@ import AnchorNav from "../components/islands/AnchorNav";
 import AboutImageCarousel from "../components/react/AboutImageCarousel";
 import StickyMobileCTA from "../components/react/StickyMobileCTA";
 import { CONTACT } from "../lib/constants";
-import { buildSrcSet, encodeSrc, withWidthSuffix, DEFAULT_WIDTH } from "../lib/image-utils";
 
 const heroImage = "/assets/images/Centuria 50th Birthday/e0293b65-2d54-4611-89fa-b71439ce701d.jpg";
-const heroImagePreloadSrc = encodeSrc(withWidthSuffix(heroImage, DEFAULT_WIDTH));
-const heroImagePreloadSrcSet = buildSrcSet(heroImage);
 
 const workshopSlides = [
   { src: "/assets/images/KidsWorkshops/kidsworkshops01.jpg", alt: "Kids workshop activities - creative learning" },
@@ -85,9 +82,6 @@ const clientLogos = [
   description="About Bloom'n Events Co - Perth and Western Australia's full-service event production team. Experienced in events, design and production. Locally designed, engineered, and crafted experiences from Brookton, WA."
   path="/about"
   mainClass="about-page"
-  lcpImageSrc={heroImagePreloadSrc}
-  lcpImageSrcSet={heroImagePreloadSrcSet}
-  lcpImageSizes="100vw"
 >
   <p class="visually-hidden">About Bloom'n Events Co</p>
 
