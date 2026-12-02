@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createEnquiryHandler } from '../src/server/enquiry';
 import { smtpAddresses, smtpDelivery } from '../src/server/smtp';
 import { createEnquiryLimiter } from '../src/server/rate-limit';
+import nodemailer from 'nodemailer';
 import type { SMTPSentMessageInfo } from 'nodemailer';
 import type { SendMailOptions } from 'nodemailer';
 const mailConfig = { user:'mock', pass:'mock', from:'sender@example.invalid', to:'recipient@example.invalid' };
@@ -19,6 +20,25 @@ for (const source of ['contact-form', 'chat']) test(`preserves ${source} payload
  assert.match(email.text as string,/Example Test Company/); assert.match(email.text as string,/December/); assert.match(email.text as string,/Perth/);
  assert.equal(email.replyTo, valid.email); assert.match(email.subject as string, source==='chat' ? /chat assistant/ : /contact form/);
 });
+test('Nodemailer renders an enquiry for the configured recipient without opening an SMTP connection', async () => {
+  const localTransport = nodemailer.createTransport({ streamTransport: true, buffer: true });
+  const deliver = smtpDelivery(mailConfig, () => ({
+    async sendMail(mail) {
+      const rendered = await localTransport.sendMail(mail);
+      assert.deepEqual(rendered.envelope, { from: mailConfig.from, to: [mailConfig.to] });
+      const message = rendered.message.toString();
+      assert.ok(message.includes(`Reply-To: ${valid.email}\r\n`));
+      assert.ok(message.includes(valid.brief));
+      return accepted;
+    },
+    close: () => localTransport.close(),
+  }));
+  const handler = createEnquiryHandler({ limit: async () => true, deliver });
+  const response = await handler(request(valid), 'test');
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+});
+
 test('honeypot consumes limiter but never emails', async()=>{
  let delivered=0,limited=0;
  const h=createEnquiryHandler({limit:async()=>{limited++;return true},deliver:async()=>{delivered++;return true}});

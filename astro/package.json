@@ -15,7 +15,8 @@
     "sitemap:build": "node ../scripts/generate-sitemap.mjs",
     "assets:audit": "node ../scripts/audit-assets.mjs",
     "assets:prune": "node ../scripts/audit-assets.mjs --delete",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "postinstall": "patch-package --error-on-fail"
   },
   "dependencies": {
     "@astrojs/react": "7.1.0",
@@ -29,7 +30,8 @@
     "@upstash/ratelimit": "^2.2.2",
     "@upstash/redis": "^1.41.1",
     "astro": "7.4.13",
-    "nodemailer": "10.1.7",
+    "nodemailer": "10.6.2",
+    "patch-package": "8.0.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "tailwindcss": "4.3.3"
@@ -50,7 +52,7 @@
   },
   "overrides": {
     "@mapbox/node-pre-gyp@2.0.3": {
-      "tar": "7.5.21"
+      "tar": "8.0.5"
     },
     "@vercel/routing-utils": {
       "path-to-regexp": "6.3.0"
