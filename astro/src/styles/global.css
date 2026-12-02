@@ -1156,6 +1156,11 @@ p.acknowledgement-text,
   transform: translateY(0);
 }
 
+/* The contact bar can cover the last menu link on short landscape screens. */
+body.home:has(#main-navbar .site-navbar__mobile[open]) .sticky-mobile-cta {
+  visibility: hidden;
+}
+
 .sticky-mobile-cta .container {
   display: flex;
   align-items: center;

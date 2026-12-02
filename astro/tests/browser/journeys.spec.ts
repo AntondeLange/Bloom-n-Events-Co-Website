@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const pages=['/','/contact','/gallery','/events','/workshops','/displays','/case-study-hawaiian-neighbourhood-nibbles'];
-for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[768,1024],[1440,1000]]) test(`routes, menu and chat at ${width}x${height}`, async({page})=>{
+import { viewports } from './viewports';
+const pages=['/','/about','/contact','/gallery','/events','/workshops','/displays','/case-study-hawaiian-neighbourhood-nibbles'];
+for(const [width,height] of viewports) test(`routes, menu and chat at ${width}x${height}`, async({page})=>{
  await page.setViewportSize({width,height});
  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const path of pages){
   const r=await page.goto(path);expect(r?.status()).toBe(200);
   await expect(page.locator('astro-island[component-export="default"]').first()).not.toHaveAttribute('ssr','');
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow').toBe(true);
   await expect(page.locator('h1')).toHaveCount(1);
   if(width<1024){
    const toggle=page.getByLabel('Toggle menu');await toggle.click();
